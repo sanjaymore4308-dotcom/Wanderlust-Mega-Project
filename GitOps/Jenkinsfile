@@ -53,28 +53,35 @@ pipeline {
             }
         }
         
-        stage("Git: Code update and push to GitHub"){
-            steps{
-                script{
-                    withCredentials([gitUsernamePassword(credentialsId: 'github', gitToolName: 'Default')]) {
-                        sh '''
-                        echo "Checking repository status: "
-                        git status
-                    
-                        echo "Adding changes to git: "
-                        git add .
-                        
-                        echo "Commiting changes: "
+       
+stage("Git: Code update and push to GitHub") {
+    steps {
+        script {
+            withCredentials([gitUsernamePassword(
+                credentialsId: 'github',
+                gitToolName: 'Default'
+            )]) {
+                sh '''
+                    echo "Checking repository status:"
+                    git status
+
+                    git add .
+
+                    if git diff --cached --quiet; then
+                        echo "No changes found. Skipping commit and push."
+                    else
+                        echo "Changes found. Committing..."
                         git commit -m "Updated environment variables"
-                        
-                        echo "Pushing changes to github: "
-                        git push https://github.com/sanjaymore4308-dotcom/Wanderlust-Mega-Project.git main
-                    '''
-                    }
-                }
+
+                        echo "Pushing changes to GitHub..."
+                        git push origin main
+                    fi
+                '''
             }
         }
     }
+}
+
   post {
         success {
             script {
